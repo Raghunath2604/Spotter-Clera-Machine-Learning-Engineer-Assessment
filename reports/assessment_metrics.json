@@ -1,0 +1,123 @@
+{
+  "eda": {
+    "train_rows": 48000,
+    "validation_rows": 12000,
+    "train_date_min": "2025-01-01",
+    "train_date_max": "2025-10-31",
+    "validation_date_min": "2025-11-01",
+    "validation_date_max": "2025-12-31",
+    "negative_weights_train": 292,
+    "negative_weights_validation": 145,
+    "missing_weights_train": 300,
+    "missing_weights_validation": 165,
+    "missing_market_train": 374,
+    "missing_market_validation": 249,
+    "rpm_below_1_25_train": 336,
+    "rpm_above_4_train": 340,
+    "target_clean_count": 47324,
+    "pickup_cold_start_cities": [
+      "Allentown",
+      "Charlotte",
+      "Chicago",
+      "Jackson",
+      "Knoxville",
+      "Laredo",
+      "Norfolk",
+      "San Diego"
+    ],
+    "delivery_cold_start_cities": [
+      "Allentown",
+      "Charlotte",
+      "Chicago",
+      "Jackson",
+      "Knoxville",
+      "Laredo",
+      "Norfolk",
+      "San Diego"
+    ],
+    "quote_signal_monthly": {
+      "2025-01": {
+        "rows": 4918,
+        "quote_signal_correlation_with_rpm": 0.44670295035758156,
+        "quote_signal_mean": 2.068436260675071,
+        "quote_signal_std": 0.2503346686075269
+      },
+      "2025-02": {
+        "rows": 4337,
+        "quote_signal_correlation_with_rpm": 0.4790422823156839,
+        "quote_signal_mean": 2.0971300230574133,
+        "quote_signal_std": 0.2516785837475214
+      },
+      "2025-03": {
+        "rows": 5036,
+        "quote_signal_correlation_with_rpm": 0.4858422022906781,
+        "quote_signal_mean": 2.179538661636219,
+        "quote_signal_std": 0.2729023945618156
+      },
+      "2025-04": {
+        "rows": 4819,
+        "quote_signal_correlation_with_rpm": -0.47174215596030367,
+        "quote_signal_mean": 1.9633883523552604,
+        "quote_signal_std": 0.2604236990897642
+      },
+      "2025-05": {
+        "rows": 4913,
+        "quote_signal_correlation_with_rpm": -0.4592295037448686,
+        "quote_signal_mean": 1.9128285914919598,
+        "quote_signal_std": 0.2658293622657984
+      },
+      "2025-06": {
+        "rows": 4783,
+        "quote_signal_correlation_with_rpm": 0.4766317214139115,
+        "quote_signal_mean": 2.2960069307965716,
+        "quote_signal_std": 0.28888859260861455
+      },
+      "2025-07": {
+        "rows": 4912,
+        "quote_signal_correlation_with_rpm": -0.4683451936162611,
+        "quote_signal_mean": 1.922996532980456,
+        "quote_signal_std": 0.26514677685795585
+      },
+      "2025-08": {
+        "rows": 4759,
+        "quote_signal_correlation_with_rpm": -0.013595218943453589,
+        "quote_signal_mean": 2.0521998108846398,
+        "quote_signal_std": 0.2226623767233182
+      },
+      "2025-09": {
+        "rows": 4670,
+        "quote_signal_correlation_with_rpm": 0.48143724741052424,
+        "quote_signal_mean": 2.1997849914346896,
+        "quote_signal_std": 0.2798644015315704
+      },
+      "2025-10": {
+        "rows": 4853,
+        "quote_signal_correlation_with_rpm": -0.43397322357729556,
+        "quote_signal_mean": 1.942758493715228,
+        "quote_signal_std": 0.2692398413926412
+      }
+    }
+  },
+  "metrics": {
+    "split": {
+      "train_start": "2025-01-01",
+      "train_end": "2025-08-31",
+      "holdout_start": "2025-09-01",
+      "holdout_end": "2025-10-31",
+      "train_rows_before_filter": 38477,
+      "train_rows_after_filter": 37945,
+      "holdout_rows_before_filter": 9523,
+      "holdout_rows_after_filter": 9379
+    },
+    "holdout_clean": {
+      "mae": 70.14027436692353,
+      "rmse": 97.51521232383628,
+      "mape_percent": 3.038474102649075
+    },
+    "holdout_all": {
+      "mae": 125.80192844082035,
+      "rmse": 638.9013192103898,
+      "mape_percent": 5.492294380668946
+    }
+  }
+}
