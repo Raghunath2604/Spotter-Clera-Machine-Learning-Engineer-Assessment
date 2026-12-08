@@ -61,27 +61,36 @@ def loom_script(data: dict) -> str:
     clean = metrics["holdout_clean"]
     all_rows = metrics["holdout_all"]
     drift, cold = findings_text(eda)
-    lines = f"""# Loom walkthrough script (about 2.5 minutes)
+    lines = f"""# Loom Walkthrough Script
 
-**[Camera on | 0:00–0:25 — Findings]**
+**Target duration:** about 2 minutes 35 seconds
 
-I explored 48,000 labeled loads from {eda['train_date_min']} to {eda['train_date_max']} and 12,000 unlabeled loads from {eda['validation_date_min']} to {eda['validation_date_max']}. {drift} Training has {eda['negative_weights_train']} negative and {eda['missing_weights_train']} missing weights; validation has {eda['negative_weights_validation']} negative and {eda['missing_weights_validation']} missing weights. {eda['rpm_below_1_25_train'] + eda['rpm_above_4_train']} training targets fall outside the selected rate-per-mile bounds.
+**Delivery:** Camera on; speak naturally and use the screen cues to guide the walkthrough.
 
-**[0:25–0:55 — Data quality]**
+### 0:00–0:35 | 1. Data findings
+**On screen:** Show the dataset summary or EDA results.
 
-I take the absolute value of negative weights and preserve a sign-flip indicator. Missing weights get the training-window median and a missingness flag. Missing market indices use same-date means, then the training median. I filter targets to {1.25:.2f}–{4.00:.2f} dollars per mile to reduce corrupted-rate influence. quote_signal is excluded. {cold} Continuous coordinates, Haversine distance, and route circuity support unseen cities without memorized names.
+Hello, I’m presenting my freight-rate prediction approach. The development data contains 48,000 labeled loads from {eda['train_date_min']} to {eda['train_date_max']}; the final file contains 12,000 loads from {eda['validation_date_min']} to {eda['validation_date_max']}. The key finding was that quote signal’s relationship with rate per mile changed direction: it was positive in five training months, negative in four, and close to zero in August. I excluded it rather than rely on an unstable signal.
 
-**[0:55–1:25 — Model]**
+### 0:35–1:10 | 2. Data quality
+**On screen:** Show the data-quality summary and feature list.
 
-I predict posted rate per mile, then multiply by route miles. The three-seed LightGBM ensemble uses L1 loss. Inputs include distance, equipment, cleaned weight, market index, continuous geography, cyclical calendar encodings, weekend status, and US holiday proximity. Equipment is encoded categorically, while continuous spatial geometry supports unseen cities without city-name memorization.
+Checks found {eda['negative_weights_train']} negative and {eda['missing_weights_train']} missing training weights, plus {eda['negative_weights_validation']} negative and {eda['missing_weights_validation']} missing validation weights. I corrected negative signs and kept an indicator; missing weights use the training median and a missingness flag. Missing market indexes use same-date averages, falling back to the training median. I excluded {eda['rpm_below_1_25_train'] + eda['rpm_above_4_train']} targets outside ${1.25:.2f}–${4.00:.2f} per mile. Eight city names are unseen, so I use coordinates and route geometry instead of memorized names.
 
-**[1:25–1:55 — Validation]**
+### 1:10–1:40 | 3. Model choice
+**On screen:** Show `src/modeling.py`.
 
-Validation is chronological: January–August trains; September–October is held out to simulate future data. This better reflects November–December forecasting than a random split. Clean-holdout MAE is {money(clean['mae'])}, RMSE {money(clean['rmse'])}, and MAPE {percent(clean['mape_percent'])}. Full-holdout metrics including flagged outliers are {money(all_rows['mae'])} MAE, {money(all_rows['rmse'])} RMSE, and {percent(all_rows['mape_percent'])} MAPE. Squared error is particularly sensitive to outliers; final validation labels are unavailable, so only holdout metrics can be measured locally.
+The target is posted rate per mile; predictions are multiplied by distance to recover the load rate. I chose a three-seed LightGBM ensemble with L1 loss to reduce sensitivity to outliers. Features include distance, equipment, cleaned weight, market index, geography and route circuity, cyclical calendar signals, weekends, and US holiday proximity.
 
-**[1:55–2:30 — Code and outputs]**
+### 1:40–2:10 | 4. Validation strategy
+**On screen:** Show the date split and holdout metrics.
 
-src/modeling.py defines cleaning, features, and the ensemble; src/eda.py calculates quality and monthly signal diagnostics. src/run_assessment.py splits, scores, refits, and writes predictions. score.py checks all 12,000 IDs and 31 December rows and renders the chart. It is a date-dependent model projection for one lane, not observed market data. The PDF and DOCX include this chart.
+I trained on January through August and held out September and October for out-of-time validation. This better represents November–December forecasting than a random split. Clean-holdout MAE is {money(clean['mae'])}, RMSE {money(clean['rmse'])}, and MAPE {percent(clean['mape_percent'])}. Including flagged outliers, MAE is {money(all_rows['mae'])}, RMSE {money(all_rows['rmse'])}, and MAPE {percent(all_rows['mape_percent'])}. Final labels are unavailable, so these holdout results are the local accuracy estimates.
+
+### 2:10–2:35 | 5. Code and outputs
+**On screen:** Briefly show `src/eda.py`, `src/run_assessment.py`, and the scorer output.
+
+`src/eda.py` summarizes quality and signal drift. `src/modeling.py` cleans data, engineers features, and trains the ensemble. `src/run_assessment.py` validates, refits, and writes predictions. `score.py` verifies 12,000 IDs and 31 December rows, then creates the chart. The December curve is a model projection for one fixed lane, not observed market data; it appears in both reports. Thank you.
 """
     word_count = len(lines.split())
     if not 350 <= word_count <= 400:
@@ -111,15 +120,16 @@ def build_docx(data: dict) -> None:
     doc.styles["Normal"].font.name = "Aptos"
     doc.styles["Normal"].font.size = Pt(10)
     doc.add_heading("Freight Rate Prediction Assessment", 0)
-    doc.add_paragraph("Spotter / Clera | Technical report | December 2025")
+    doc.add_paragraph("Spotter / Clera | Technical report | 2025 data period")
     doc.add_heading("Executive summary", level=1)
     doc.add_paragraph(
-        "A three-seed LightGBM L1 ensemble predicts load rate per mile using a strict "
-        "chronological holdout and is refit on all eligible January–October training rows."
+        "The model predicts posted rate per mile and converts it back to dollars per load. "
+        "It was evaluated on a chronological September–October holdout, then refit on all "
+        "eligible January–October development rows to produce the November–December output."
     )
     add_docx_table(
         doc,
-        ["Evaluation set", "Rows", "MAE", "RMSE", "MAPE"],
+        ["Evaluation set", "Rows", "MAE ($/load)", "RMSE ($/load)", "MAPE (%)"],
         [
             [
                 "Sep–Oct clean target rows",
@@ -210,18 +220,20 @@ def build_pdf(data: dict) -> None:
     styles.add(ParagraphStyle(name="TitleLeft", parent=styles["Title"], alignment=TA_LEFT, textColor=colors.HexColor("#064A56")))
     story = [
         p("Freight Rate Prediction Assessment", styles["TitleLeft"]),
-        p("Spotter / Clera | Technical report | December 2025", styles["BodySmall"]),
+        p(        "Spotter / Clera | Technical report | 2025 data period", styles["BodySmall"]),
         Spacer(1, 8),
         p("Executive summary", styles["Section"]),
         p(
-            "A three-seed LightGBM ensemble with L1 loss predicts rate per mile. "
-            "The temporal holdout simulates forecasting future loads and all final "
-            "validation predictions were generated from a refit on eligible development data.",
+            "The model predicts posted rate per mile, then converts predictions back to dollars "
+            "per load. Development data covers January–October 2025 (48,000 labeled rows); "
+            "the final output covers November–December (12,000 unlabeled rows). The three-seed "
+            "LightGBM ensemble was evaluated on a future-dated holdout and then refit on all "
+            "eligible development rows.",
             styles["BodyText"],
         ),
     ]
     metric_table = [
-        ["Holdout", "Rows", "MAE", "RMSE", "MAPE"],
+        ["Holdout set", "Rows", "MAE ($/load)", "RMSE ($/load)", "MAPE (%)"],
         [
             "Clean target rows",
             str(metrics["split"]["holdout_rows_after_filter"]),
@@ -249,6 +261,13 @@ def build_pdf(data: dict) -> None:
     story.extend([
         Spacer(1, 7),
         table,
+        p(
+            "MAE is the average absolute load-rate error; RMSE uses the same units and gives "
+            "greater weight to large errors; MAPE is the average absolute percentage error. "
+            "The clean row reports only targets between $1.25 and $4.00 per mile; the full "
+            "row retains every holdout target.",
+            styles["BodySmall"],
+        ),
         p("Exploration and data quality", styles["Section"]),
         p(
             f"Development: {eda['train_rows']:,} rows, {eda['train_date_min']} to {eda['train_date_max']}. "
@@ -299,25 +318,43 @@ def build_pdf(data: dict) -> None:
     ]))
     story.extend([
         p("Monthly quote-signal diagnostics", styles["Section"]),
+        p(
+            "Pearson correlation is calculated each month between quote_signal and posted "
+            "rate per mile. The sign changes across the development period, so the feature "
+            "is excluded rather than assumed to have a stable forward relationship.",
+            styles["BodySmall"],
+        ),
         quote_table,
         Spacer(1, 8),
         p("Validation design and model", styles["Section"]),
         p(
             f"Training uses {metrics['split']['train_start']} through {metrics['split']['train_end']}; "
             f"the held-out future window is {metrics['split']['holdout_start']} through "
-            f"{metrics['split']['holdout_end']}. This strict chronological split avoids leakage "
-            "from later seasonal observations. The clean metrics use only holdout targets between "
-            "$1.25 and $4.00 per mile; full-holdout metrics include flagged target outliers.",
+            f"{metrics['split']['holdout_end']}. Of {metrics['split']['train_rows_before_filter']:,} "
+            f"rows in the fit window, {metrics['split']['train_rows_after_filter']:,} met the "
+            "target bounds and were used for training. The chronological split keeps later "
+            "seasonal observations out of the fit window and better represents forward prediction "
+            "than a random split. Clean holdout metrics use only targets between $1.25 and "
+            "$4.00 per mile; full-holdout metrics include all "
+            f"{metrics['split']['holdout_rows_before_filter']:,} rows, including flagged outliers.",
             styles["BodyText"],
         ),
         p(
-            "The model predicts posted_rate / distance, then multiplies by route distance. "
-            "It uses a three-seed LightGBM L1 ensemble; features include cleaned weight and "
-            "market index, equipment, continuous origin/destination coordinates, Haversine "
-            "distance, route circuity, cyclical day-of-year and day-of-week, weekend status, "
-            "and US federal holiday proximity. quote_signal and raw city IDs are excluded. "
-            "This retains spatial generalization to unseen cities.",
+            "The target is posted_rate divided by distance so the model estimates a comparable "
+            "per-mile rate across short and long hauls; predictions are multiplied by miles to "
+            "recover dollars per load. LightGBM was selected for nonlinear interactions in "
+            "tabular route data, and L1 loss aligns with absolute-error evaluation while limiting "
+            "the influence of extreme targets. Averaging three fixed-seed models reduces "
+            "single-seed variability. Features include equipment, cleaned weight, market index, "
+            "continuous coordinates, Haversine distance, circuity, cyclic calendar encodings, "
+            "weekend status, and holiday proximity. City names and quote_signal are excluded; "
+            "continuous geography supports the eight unseen validation cities.",
             styles["BodyText"],
+        ),
+        p(
+            "Validation labels are not available for November–December, so no final-set accuracy "
+            "is claimed. The reported metrics are out-of-time development estimates.",
+            styles["BodySmall"],
         ),
         PageBreak(),
         p("Fixed-lane December 2025 forecast", styles["Section"]),
@@ -331,7 +368,8 @@ def build_pdf(data: dict) -> None:
         Spacer(1, 6),
         p(
             "Generated by the supplied-format scorer after checking 12,000 unique validation IDs "
-            "and all 31 required December dates.",
+            "and all 31 required December dates. For reproduction commands and dependency "
+            "versions, see README.md and requirements.txt.",
             styles["BodySmall"],
         ),
     ])
@@ -343,7 +381,18 @@ def build_pdf(data: dict) -> None:
         topMargin=0.55 * inch,
         bottomMargin=0.55 * inch,
     )
-    doc.build(story)
+    def draw_footer(canvas, document) -> None:
+        canvas.saveState()
+        canvas.setStrokeColor(colors.HexColor("#B7C7CA"))
+        canvas.setLineWidth(0.5)
+        canvas.line(0.6 * inch, 0.42 * inch, letter[0] - 0.6 * inch, 0.42 * inch)
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor("#455A60"))
+        canvas.drawString(0.6 * inch, 0.25 * inch, "Spotter / Clera | Freight-rate prediction assessment")
+        canvas.drawRightString(letter[0] - 0.6 * inch, 0.25 * inch, f"Page {document.page}")
+        canvas.restoreState()
+
+    doc.build(story, onFirstPage=draw_footer, onLaterPages=draw_footer)
 
 
 def main() -> None:

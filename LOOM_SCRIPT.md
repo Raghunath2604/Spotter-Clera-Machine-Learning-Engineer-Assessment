@@ -1,21 +1,30 @@
-# Loom walkthrough script (about 2.5 minutes)
+# Loom Walkthrough Script
 
-**[Camera on | 0:00–0:25 — Findings]**
+**Target duration:** about 2 minutes 35 seconds
 
-I explored 48,000 labeled loads from 2025-01-01 to 2025-10-31 and 12,000 unlabeled loads from 2025-11-01 to 2025-12-31. Monthly quote_signal correlation with rate-per-mile was positive in 5 months, negative in 4, and weak (|r| <= 0.10) in 1. Its sign instability makes it unsafe for forward prediction; it is deliberately excluded. Training has 292 negative and 300 missing weights; validation has 145 negative and 165 missing weights. 676 training targets fall outside the selected rate-per-mile bounds.
+**Delivery:** Camera on; speak naturally and use the screen cues to guide the walkthrough.
 
-**[0:25–0:55 — Data quality]**
+### 0:00–0:35 | 1. Data findings
+**On screen:** Show the dataset summary or EDA results.
 
-I take the absolute value of negative weights and preserve a sign-flip indicator. Missing weights get the training-window median and a missingness flag. Missing market indices use same-date means, then the training median. I filter targets to 1.25–4.00 dollars per mile to reduce corrupted-rate influence. quote_signal is excluded. Unseen pickup cities: 8; unseen delivery cities: 8; distinct cold-start cities across either endpoint: 8 (Allentown, Charlotte, Chicago, Jackson, Knoxville, Laredo, Norfolk, San Diego). Continuous coordinates, Haversine distance, and route circuity support unseen cities without memorized names.
+Hello, I’m presenting my freight-rate prediction approach. The development data contains 48,000 labeled loads from 2025-01-01 to 2025-10-31; the final file contains 12,000 loads from 2025-11-01 to 2025-12-31. The key finding was that quote signal’s relationship with rate per mile changed direction: it was positive in five training months, negative in four, and close to zero in August. I excluded it rather than rely on an unstable signal.
 
-**[0:55–1:25 — Model]**
+### 0:35–1:10 | 2. Data quality
+**On screen:** Show the data-quality summary and feature list.
 
-I predict posted rate per mile, then multiply by route miles. The three-seed LightGBM ensemble uses L1 loss. Inputs include distance, equipment, cleaned weight, market index, continuous geography, cyclical calendar encodings, weekend status, and US holiday proximity. Equipment is encoded categorically, while continuous spatial geometry supports unseen cities without city-name memorization.
+Checks found 292 negative and 300 missing training weights, plus 145 negative and 165 missing validation weights. I corrected negative signs and kept an indicator; missing weights use the training median and a missingness flag. Missing market indexes use same-date averages, falling back to the training median. I excluded 676 targets outside $1.25–$4.00 per mile. Eight city names are unseen, so I use coordinates and route geometry instead of memorized names.
 
-**[1:25–1:55 — Validation]**
+### 1:10–1:40 | 3. Model choice
+**On screen:** Show `src/modeling.py`.
 
-Validation is chronological: January–August trains; September–October is held out to simulate future data. This better reflects November–December forecasting than a random split. Clean-holdout MAE is $70.14, RMSE $97.52, and MAPE 3.04%. Full-holdout metrics including flagged outliers are $125.80 MAE, $638.90 RMSE, and 5.49% MAPE. Squared error is particularly sensitive to outliers; final validation labels are unavailable, so only holdout metrics can be measured locally.
+The target is posted rate per mile; predictions are multiplied by distance to recover the load rate. I chose a three-seed LightGBM ensemble with L1 loss to reduce sensitivity to outliers. Features include distance, equipment, cleaned weight, market index, geography and route circuity, cyclical calendar signals, weekends, and US holiday proximity.
 
-**[1:55–2:30 — Code and outputs]**
+### 1:40–2:10 | 4. Validation strategy
+**On screen:** Show the date split and holdout metrics.
 
-src/modeling.py defines cleaning, features, and the ensemble; src/eda.py calculates quality and monthly signal diagnostics. src/run_assessment.py splits, scores, refits, and writes predictions. score.py checks all 12,000 IDs and 31 December rows and renders the chart. It is a date-dependent model projection for one lane, not observed market data. The PDF and DOCX include this chart.
+I trained on January through August and held out September and October for out-of-time validation. This better represents November–December forecasting than a random split. Clean-holdout MAE is $70.14, RMSE $97.52, and MAPE 3.04%. Including flagged outliers, MAE is $125.80, RMSE $638.90, and MAPE 5.49%. Final labels are unavailable, so these holdout results are the local accuracy estimates.
+
+### 2:10–2:35 | 5. Code and outputs
+**On screen:** Briefly show `src/eda.py`, `src/run_assessment.py`, and the scorer output.
+
+`src/eda.py` summarizes quality and signal drift. `src/modeling.py` cleans data, engineers features, and trains the ensemble. `src/run_assessment.py` validates, refits, and writes predictions. `score.py` verifies 12,000 IDs and 31 December rows, then creates the chart. The December curve is a model projection for one fixed lane, not observed market data; it appears in both reports. Thank you.
