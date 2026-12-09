@@ -6,6 +6,10 @@
 
 End-to-end exploratory analysis, data-quality remediation, chronological out-of-time validation, hybrid residual modeling, and executive reporting for the **Spotter / Clera Machine Learning Engineer Assessment**.
 
+- **Loom Walkthrough:** https://www.loom.com/share/f32a8603841942b0a5cbc9355a723872
+- **Technical Report:** [`reports/Spotter_ML_Assessment_Report.pdf`](reports/Spotter_ML_Assessment_Report.pdf) / [`.docx`](reports/Spotter_ML_Assessment_Report.docx)
+- **Final Predictions:** [`validation_predictions.csv`](validation_predictions.csv) (`12,000` loads verified by `score.py`)
+
 ---
 
 ## Executive Validation Results (`Sep–Oct 2025` Temporal Holdout)
