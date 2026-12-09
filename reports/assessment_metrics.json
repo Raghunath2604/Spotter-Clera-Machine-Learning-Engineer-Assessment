@@ -12,8 +12,12 @@
     "missing_weights_validation": 165,
     "missing_market_train": 374,
     "missing_market_validation": 249,
+    "rpm_below_1_30_train": 337,
     "rpm_below_1_25_train": 336,
+    "rpm_above_3_80_train": 340,
     "rpm_above_4_train": 340,
+    "rpm_min_train": 0.33370919413341743,
+    "rpm_max_train": 14.125293930727675,
     "target_clean_count": 47324,
     "pickup_cold_start_cities": [
       "Allentown",
@@ -96,6 +100,18 @@
         "quote_signal_mean": 1.942758493715228,
         "quote_signal_std": 0.2692398413926412
       }
+    },
+    "quote_signal_validation_monthly": {
+      "2025-11": {
+        "rows": 5836,
+        "quote_signal_mean": 2.055298032899246,
+        "quote_signal_std": 0.2203358509953234
+      },
+      "2025-12": {
+        "rows": 6164,
+        "quote_signal_mean": 2.0475805889033096,
+        "quote_signal_std": 0.21925114701833706
+      }
     }
   },
   "metrics": {
@@ -110,14 +126,44 @@
       "holdout_rows_after_filter": 9379
     },
     "holdout_clean": {
-      "mae": 70.14027436692353,
-      "rmse": 97.51521232383628,
-      "mape_percent": 3.038474102649075
+      "mae": 34.63099678911697,
+      "rmse": 50.12252150784484,
+      "mape_percent": 1.4668580551938666
     },
     "holdout_all": {
-      "mae": 125.80192844082035,
-      "rmse": 638.9013192103898,
-      "mape_percent": 5.492294380668946
+      "mae": 90.75897779156641,
+      "rmse": 629.8961063320114,
+      "mape_percent": 3.990838474466453
+    },
+    "component_comparison_clean": {
+      "ridge_log_base": {
+        "mae": 42.64840279092663,
+        "rmse": 62.24885117542498,
+        "mape_percent": 1.8288136522776672
+      },
+      "ridge_plus_lgbm": {
+        "mae": 34.61656531738465,
+        "rmse": 50.10004592367813,
+        "mape_percent": 1.4637769143645638
+      },
+      "ridge_plus_hgbr": {
+        "mae": 34.72946254202069,
+        "rmse": 50.27189068522671,
+        "mape_percent": 1.4732647178901006
+      },
+      "blended_ensemble": {
+        "mae": 34.63099678911697,
+        "rmse": 50.12252150784484,
+        "mape_percent": 1.4668580551938666
+      }
     }
+  },
+  "december_summary": {
+    "min_rate": 834.0,
+    "max_rate": 888.78,
+    "mean_rate": 859.4558064516131,
+    "dec_01_rate": 834.0,
+    "dec_25_rate": 884.24,
+    "dec_31_rate": 888.78
   }
 }

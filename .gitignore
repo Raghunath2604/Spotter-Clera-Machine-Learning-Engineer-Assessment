@@ -1,3 +1,8 @@
 .venv/
 __pycache__/
 *.py[cod]
+*.mp4
+*.mp3
+*.wav
+.pytest_cache/
+.DS_Store
